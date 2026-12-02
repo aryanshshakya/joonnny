@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Vidu — Please Listen to My Heart</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
+  <style>
+    /* Custom typography & romantic theme helpers */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #fff8f5;
+      color: #2a1319;
+      overflow-x: hidden;
+    }
+
+    .font-serif-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* Soft floating ambient hearts & subtle grain/glow */
+    .romantic-bg {
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255, 194, 209, 0.45) 0%, transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(255, 224, 178, 0.5) 0%, transparent 42%),
+        radial-gradient(circle at 50% 85%, rgba(244, 63, 94, 0.12) 0%, transparent 55%),
+        linear-gradient(180deg, #fffaf7 0%, #fff2ee 55%, #ffe9ea 100%);
+    }
+
+    .crimson-stage {
+      background: linear-gradient(165deg, #be123c 0%, #9f1239 55%, #881337 100%);
+    }
+
+    /* Polaroid & card tactile depth */
+    .polaroid-card {
+      box-shadow: 0 18px 40px -12px rgba(136, 19, 55, 0.22), 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Pulse ring for "Hold the Heart" */
+    @keyframes heartBeatSlow {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.08); }
+      45% { transform: scale(0.98); }
+      65% { transform: scale(1.05); }
+    }
+
+    .animate-heartbeat {
+      animation: heartBeatSlow 1.9s infinite ease-in-out;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(3deg); }
+    }
+
+    .animate-float-slow {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .animate-pop-in {
+      animation: popIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(190, 18, 60, 0.25);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="romantic-bg min-h-screen selection:bg-rose-200 selection:text-rose-950">
+
+  <!-- Toast / Message Box (replaces alert/confirm) -->
+  <div id="toastBox" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 -translate-y-2 w-[90%] max-w-sm">
+    <div class="bg-rose-950/95 text-rose-50 text-sm font-medium px-4 py-3 rounded-2xl shadow-xl border border-rose-400/25 flex items-center justify-center text-center gap-2">
+      <span id="toastIcon">❤️</span>
+      <span id="toastText">Saved!</span>
+    </div>
+  </div>
+
+  <!-- Top Sticky Navigation & Customize Trigger -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-[#fff8f5]/85 border-b border-rose-200/60">
+    <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <button id="scrollTopBtn" type="button" class="flex items-center gap-2 text-left rounded-xl p-1.5 hover:bg-rose-100/60 transition cursor-pointer">
+        <span class="w-8 h-8 rounded-full bg-rose-600 text-white flex items-center justify-center text-sm shadow-sm">💌</span>
+        <div>
+          <p class="text-xs uppercase tracking-wider font-semibold text-rose-600 leading-none">Personal Note</p>
+          <p id="headerRecipientTitle" class="font-serif-display font-bold text-rose-950 text-base leading-tight">For Vidu</p>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button id="shareLinkTopBtn" type="button" class="px-3 py-2 rounded-xl bg-rose-100 hover:bg-rose-200/80 text-rose-900 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer" title="Copy Shareable Link">
+          <span>🔗</span>
+          <span class="hidden xs:inline sm:inline">Share</span>
+        </button>
+        <button id="openCustomizeBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+          <span>✨</span>
+          <span>Customize & Photos</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress Indicator Strip -->
+    <div class="w-full h-1 bg-rose-100">
+      <div id="readingProgress" class="h-full bg-gradient-to-r from-rose-500 via-pink-500 to-amber-400 w-0 transition-all duration-200"></div>
+    </div>
+  </header>
+
+  <!-- Main Mobile-First Container -->
+  <main class="max-w-md mx-auto px-4 pt-6 pb-24 space-y-10">
+
+    <!-- Quick Section Jump Pills -->
+    <nav aria-label="Story sections" class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar text-xs">
+      <a href="#sec-intro" class="shrink-0 px-3 py-1.5 rounded-full bg-white/90 border border-rose-200/80 text-rose-900 font-medium hover:bg-rose-50 transition">1. Apology</a>
+      <a href="#sec-moments" class="shrink-0 px-3 py-1.5 rounded-full bg-white/90 border border-rose-200/80 text-rose-900 font-medium hover:bg-rose-50 transition">2. Moments</a>
+      <a href="#sec-hold-heart" class="shrink-0 px-3 py-1.5 rounded-full bg-white/90 border border-rose-200/80 text-rose-900 font-medium hover:bg-rose-50 transition">3. Heart</a>
+      <a href="#sec-letter" class="shrink-0 px-3 py-1.5 rounded-full bg-white/90 border border-rose-200/80 text-rose-900 font-medium hover:bg-rose-50 transition">4. Letter</a>
+      <a href="#sec-heal" class="shrink-0 px-3 py-1.5 rounded-full bg-white/90 border border-rose-200/80 text-rose-900 font-medium hover:bg-rose-50 transition">5. Unlock</a>
+      <a href="#sec-bribes" class="shrink-0 px-3 py-1.5 rounded-full bg-white/90 border border-rose-200/80 text-rose-900 font-medium hover:bg-rose-50 transition">6. Bribes</a>
+      <a href="#sec-new-beginnings" class="shrink-0 px-3 py-1.5 rounded-full bg-white/90 border border-rose-200/80 text-rose-900 font-medium hover:bg-rose-50 transition">7. Us</a>
+    </nav>
+
+    <!-- =========================================================
+         SECTION 1: OPENING / APOLOGY INTRO FOR VIDU
+    ========================================================== -->
+    <section id="sec-intro" class="bg-white/85 backdrop-blur-sm rounded-3xl p-6 border border-rose-200/70 shadow-lg text-center space-y-5">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100/90 text-rose-700 text-xs font-semibold">
+        <span>💗</span>
+        <span>From My Heart to Yours</span>
+      </div>
+
+      <!-- Featured Polaroid Hero -->
+      <div class="mx-auto w-56 bg-white p-3 pb-4 rounded-2xl polaroid-card border border-rose-100 rotate-[-1.5deg] hover:rotate-0 transition duration-300">
+        <div class="aspect-square w-full rounded-xl overflow-hidden bg-rose-100 relative">
+          <img
+            id="heroPhotoImg"
+            src="https://placehold.co/600x600/ffe4e6/881337?text=Sweet+Memory+with+Vidu"
+            alt="Sweet memory moment"
+            class="w-full h-full object-cover"
+            onerror="handleImgError(this, 'Vidu+%26+Me')"
+          />
+        </div>
+        <p id="heroCaptionText" class="mt-3 font-serif-display italic text-rose-900 text-sm">
+          Thinking of you, Vidu...
+        </p>
+      </div>
+
+      <div class="space-y-2">
+        <h1 id="introHeadline" class="font-serif-display text-2xl sm:text-3xl font-bold text-rose-950 leading-snug">
+          I know I messed up, Vidu 🥺
+        </h1>
+        <p id="introSubtitle" class="text-sm sm:text-base text-rose-800/85 leading-relaxed">
+          Allow me to fix it for us, please listen to my heart
+        </p>
+      </div>
+
+      <!-- Swipeable / Clickable Apology Stack -->
+      <div class="pt-2 space-y-3">
+        <div class="flex items-center justify-between text-xs text-rose-700/80 px-1">
+          <span>Tap or swipe card</span>
+          <span id="apologyCardCounter" class="font-semibold text-rose-900">1 / 3</span>
+        </div>
+
+        <div
+          id="apologyDeck"
+          class="relative h-44 w-full select-none touch-pan-y cursor-pointer"
+          role="button"
+          tabindex="0"
+          aria-label="Swipe or tap to view next apology message"
+        >
+          <!-- Card content dynamically rendered for smooth deck feel -->
+          <div id="apologyActiveCard" class="w-full h-full rounded-2xl bg-gradient-to-br from-rose-600 to-rose-800 text-white p-6 flex flex-col items-center justify-center text-center shadow-xl border border-rose-400/30 transition-all duration-300">
+            <span class="text-2xl mb-2">🥺</span>
+            <p id="apologyCardText" class="font-serif-display text-lg sm:text-xl font-semibold leading-snug">
+              I messed up... and I'm really sorry for that.
+            </p>
+            <span class="mt-3 text-[11px] uppercase tracking-widest text-rose-200/90">Tap for next →</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-center gap-2 pt-1" id="apologyDots">
+          <!-- Dots injected by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 2: "SOME SWEET MOMENTS" PHOTO CAROUSEL
+    ========================================================== -->
+    <section id="sec-moments" class="bg-white/85 backdrop-blur-sm rounded-3xl p-6 border border-rose-200/70 shadow-lg space-y-5">
+      <div class="text-center space-y-1">
+        <p class="text-xs font-semibold uppercase tracking-widest text-rose-500">Memory Lane</p>
+        <h2 class="font-serif-display text-2xl font-bold text-rose-950 italic">Some Sweet Moments</h2>
+        <p class="text-xs text-rose-800/75">Swipe or use arrows to revisit our favorite memories</p>
+      </div>
+
+      <!-- Carousel Viewport -->
+      <div
+        id="momentsCarousel"
+        class="relative bg-[#fff6f4] rounded-2xl p-4 border border-rose-200/70 touch-pan-y select-none"
+      >
+        <div class="mx-auto max-w-[270px] bg-white p-3 pb-4 rounded-2xl polaroid-card border border-rose-100">
+          <div class="aspect-[4/5] w-full rounded-xl overflow-hidden bg-rose-100 relative">
+            <img
+              id="momentPhotoImg"
+              src="https://placehold.co/500x625/fce7f3/9f1239?text=Moment+1"
+              alt="Sweet moment photo"
+              class="w-full h-full object-cover transition-opacity duration-300"
+              onerror="handleImgError(this, 'Sweet+Moment')"
+            />
+            <span id="momentBadge" class="absolute top-2.5 left-2.5 bg-rose-950/75 backdrop-blur-xs text-white text-[11px] font-medium px-2.5 py-1 rounded-full">
+              Memory 1
+            </span>
+          </div>
+          <p id="momentCaption" class="mt-3 text-center font-serif-display italic text-rose-900 text-sm">
+            Every smile with you is my favorite view.
+          </p>
+        </div>
+
+        <!-- Prev / Next Controls -->
+        <div class="mt-4 flex items-center justify-between gap-3">
+          <button id="prevMomentBtn" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-white hover:bg-rose-50 border border-rose-200 text-rose-900 text-xs font-semibold transition active:scale-95 cursor-pointer">
+            ← Previous
+          </button>
+          <span id="momentIndexLabel" class="text-xs font-semibold text-rose-700 shrink-0">1 / 5</span>
+          <button id="nextMomentBtn" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition active:scale-95 cursor-pointer">
+            Next →
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Upload / Add Moment Strip -->
+      <div class="flex items-center justify-between gap-2 bg-rose-50/90 border border-rose-200/70 rounded-2xl p-3">
+        <div class="text-xs text-rose-900">
+          <p class="font-semibold">Personalize or swap your photos</p>
+          <p class="text-rose-700/80">Your 9 moments & promise note are ready</p>
+        </div>
+        <button id="quickAddMomentBtn" type="button" class="shrink-0 px-3 py-2 rounded-xl bg-white hover:bg-rose-100 border border-rose-300 text-rose-800 text-xs font-semibold transition cursor-pointer">
+          + Add / Edit
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 3: INTERACTIVE "HOLD THE HEART" TO FORGIVE
+    ========================================================== -->
+    <section id="sec-hold-heart" class="crimson-stage rounded-3xl p-6 text-white shadow-xl text-center space-y-5 relative overflow-hidden">
+      <div class="space-y-1.5 relative z-10">
+        <p class="text-xs uppercase tracking-widest text-rose-200 font-semibold">Step Three</p>
+        <h2 class="font-serif-display text-2xl font-bold">Hold the Heart</h2>
+        <p id="holdHeartInstruction" class="text-xs sm:text-sm text-rose-100/90">
+          Press and hold the heart to warm it up & unlock my letter
+        </p>
+      </div>
+
+      <!-- Holdable Heart Button -->
+      <div class="relative flex flex-col items-center justify-center py-3 z-10">
+        <button
+          id="holdHeartBtn"
+          type="button"
+          aria-label="Press and hold the heart to unlock letter"
+          class="relative w-32 h-32 rounded-full bg-white/15 hover:bg-white/20 border-2 border-rose-200/50 flex items-center justify-center shadow-2xl transition-transform duration-150 select-none touch-none cursor-pointer active:scale-105"
+        >
+          <!-- Radial SVG Progress Ring -->
+          <svg class="w-32 h-32 -rotate-90 pointer-events-none" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="8" />
+            <circle
+              id="holdProgressCircle"
+              cx="60"
+              cy="60"
+              r="52"
+              fill="none"
+              stroke="#fda4af"
+              stroke-width="8"
+              stroke-linecap="round"
+              stroke-dasharray="326.73"
+              stroke-dashoffset="326.73"
+            />
+          </svg>
+          <span id="holdHeartEmoji" class="absolute text-5xl animate-heartbeat pointer-events-none">❤️</span>
+        </button>
+
+        <p id="holdPercentText" class="mt-3 text-xs font-semibold tracking-wide text-rose-100">
+          0% — Hold to fill with love
+        </p>
+      </div>
+
+      <div id="heartUnlockedBanner" class="hidden bg-white/15 backdrop-blur-xs border border-rose-200/40 rounded-2xl p-3.5 text-xs sm:text-sm text-rose-50 animate-pop-in">
+        <span>💖 Heart unlocked! Scroll down or jump straight to </span>
+        <a href="#sec-letter" class="underline font-bold text-amber-200">my letter for you</a>.
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 4: PERSONAL LETTER CARD ADDRESSED TO "DEAR VIDU,"
+    ========================================================== -->
+    <section id="sec-letter" class="bg-[#fffdf9] rounded-3xl p-6 sm:p-7 border border-amber-200/80 shadow-xl relative space-y-4">
+      <div class="flex items-center justify-between border-b border-rose-100 pb-3">
+        <span class="text-xs font-semibold uppercase tracking-widest text-rose-500">💌 Handwritten Note</span>
+        <span class="text-xs text-rose-400">Sealed with care</span>
+      </div>
+
+      <h2 id="letterGreeting" class="font-serif-display text-2xl font-bold text-rose-950">
+        Dear Vidu,
+      </h2>
+
+      <p id="letterBody" class="text-sm sm:text-[15px] text-rose-950/90 leading-relaxed whitespace-pre-line">I'm really sorry, my love. I accidentally upset the most precious and adorable person in my life — you. 🥺 Please forgive me if I hurt you or wasted even a little of your precious time. I promise I didn't mean to. ❤️</p>
+
+      <div class="pt-3 border-t border-rose-100 flex items-center justify-between">
+        <div>
+          <p class="text-xs text-rose-700/70">Forever yours,</p>
+          <p id="letterSignOff" class="font-serif-display italic font-semibold text-rose-900 text-base">
+            Someone who adores you 💕
+          </p>
+        </div>
+        <button id="sendExtraHugBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-900 text-xs font-semibold transition active:scale-95 cursor-pointer">
+          Send a Hug 🤗
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 5: "NOW PLEASE HEAL MY HEART" LOCKED PHOTO CARDS
+    ========================================================== -->
+    <section id="sec-heal" class="crimson-stage rounded-3xl p-6 text-white shadow-xl space-y-5">
+      <div class="text-center space-y-1">
+        <p class="text-xs uppercase tracking-widest text-rose-200 font-semibold">Memory Vault</p>
+        <h2 class="font-serif-display text-2xl font-bold">Now Please Heal My Heart</h2>
+        <p class="text-xs text-rose-100/90">Tap each locked card to unlock a special photo</p>
+      </div>
+
+      <div class="flex items-center justify-between text-xs bg-white/10 rounded-xl px-3.5 py-2">
+        <span>Unlocked Memories</span>
+        <span id="unlockedVaultCount" class="font-bold text-amber-200">0 / 6</span>
+      </div>
+
+      <!-- Interactive Photo Lock Cards Grid -->
+      <div id="vaultCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="text-center">
+        <button id="unlockAllVaultBtn" type="button" class="text-xs text-rose-100 hover:text-white underline underline-offset-4 cursor-pointer">
+          Unlock all cards at once
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 6: "PLEASE ACCEPT MY APOLOGY BRIBES ;)" GIFT BOX
+    ========================================================== -->
+    <section id="sec-bribes" class="bg-white/90 backdrop-blur-sm rounded-3xl p-6 border border-rose-200/80 shadow-lg space-y-5">
+      <div class="text-center space-y-1">
+        <p class="text-xs font-semibold uppercase tracking-widest text-rose-500">Official Peace Treaty</p>
+        <h2 id="bribesHeading" class="font-serif-display text-xl sm:text-2xl font-bold text-rose-950">
+          Please accept my apology bribes ;)
+        </h2>
+        <p class="text-xs text-rose-800/75">Tap the gift box to unwrap your special passes</p>
+      </div>
+
+      <!-- Interactive Gift Box Trigger -->
+      <div class="flex flex-col items-center justify-center">
+        <button
+          id="giftBoxBtn"
+          type="button"
+          class="group relative w-32 h-32 rounded-3xl bg-gradient-to-br from-amber-200 via-rose-100 to-rose-200 border-2 border-rose-300 shadow-md hover:shadow-xl flex flex-col items-center justify-center transition transform hover:-translate-y-1 active:scale-95 cursor-pointer"
+        >
+          <span id="giftEmoji" class="text-5xl group-hover:scale-110 transition-transform duration-200">🎁</span>
+          <span id="giftBtnLabel" class="mt-1.5 text-[11px] font-bold uppercase tracking-wider text-rose-900">
+            Tap to Open
+          </span>
+        </button>
+      </div>
+
+      <!-- Revealed Apology Bribes / Passes -->
+      <div id="bribesList" class="hidden space-y-3 pt-1">
+        <!-- Bribe 1 -->
+        <div class="bg-rose-50/90 border border-rose-200/80 rounded-2xl p-4 flex items-start gap-3.5 animate-pop-in">
+          <div class="w-11 h-11 rounded-2xl bg-rose-600 text-white flex items-center justify-center text-xl shrink-0 shadow-sm">
+            💐
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-bold text-rose-950 text-sm">Fresh Bloom</h3>
+              <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-rose-200/80 text-rose-900">Redeemable</span>
+            </div>
+            <p class="text-xs text-rose-800/90 mt-0.5">
+              Valid for 1 bouquet + unlimited forehead kisses
+            </p>
+          </div>
+        </div>
+
+        <!-- Bribe 2 -->
+        <div class="bg-amber-50/90 border border-amber-200/80 rounded-2xl p-4 flex items-start gap-3.5 animate-pop-in">
+          <div class="w-11 h-11 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-xl shrink-0 shadow-sm">
+            🧸
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-bold text-rose-950 text-sm">Cuddle Pass</h3>
+              <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-950">VIP Pass</span>
+            </div>
+            <p class="text-xs text-rose-800/90 mt-0.5">
+              Valid for unlimited cuddles and zero drama days
+            </p>
+          </div>
+        </div>
+
+        <!-- Bribe 3 -->
+        <div class="bg-pink-50/90 border border-pink-200/80 rounded-2xl p-4 flex items-start gap-3.5 animate-pop-in">
+          <div class="w-11 h-11 rounded-2xl bg-pink-600 text-white flex items-center justify-center text-xl shrink-0 shadow-sm">
+            🍫
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-bold text-rose-950 text-sm">Sweet Treat</h3>
+              <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-pink-200/80 text-pink-950">Anytime</span>
+            </div>
+            <p class="text-xs text-rose-800/90 mt-0.5">
+              Valid for your favorite chocolate + my full undivided attention
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 7: CLOSING "NEW BEGINNINGS AHEAD" CARD FOR VIDU
+    ========================================================== -->
+    <section id="sec-new-beginnings" class="bg-gradient-to-br from-rose-900 via-rose-800 to-rose-950 text-white rounded-3xl p-6 sm:p-7 shadow-xl text-center space-y-5">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-amber-200 text-xs font-semibold">
+        <span>✨</span>
+        <span>Fresh Start</span>
+      </div>
+
+      <div class="mx-auto w-48 bg-white p-2.5 pb-3.5 rounded-2xl polaroid-card text-rose-950 rotate-[1.5deg]">
+        <div class="aspect-square w-full rounded-xl overflow-hidden bg-rose-100">
+          <img
+            id="closingPhotoImg"
+            src="https://placehold.co/500x500/ffe4e6/881337?text=New+Beginnings"
+            alt="New beginnings photo"
+            class="w-full h-full object-cover"
+            onerror="handleImgError(this, 'New+Beginnings')"
+          />
+        </div>
+        <p id="closingPhotoCaption" class="mt-2.5 font-serif-display italic text-xs text-rose-900">
+          You & me, always
+        </p>
+      </div>
+
+      <div class="space-y-2">
+        <h2 class="font-serif-display text-2xl sm:text-3xl font-bold">New Beginnings Ahead</h2>
+        <p id="closingMessage" class="text-sm text-rose-100/95 leading-relaxed">
+          Thank you for being the most forgiving and wonderful person, Vidu. I love you to the moon and back and I'm never letting you go. 💕
+        </p>
+      </div>
+
+      <div class="pt-1 flex flex-col sm:flex-row items-center justify-center gap-2.5">
+        <button id="forgiveCelebrationBtn" type="button" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-amber-300 hover:bg-amber-200 text-rose-950 font-bold text-sm shadow-lg transition active:scale-95 cursor-pointer">
+          Smile for Me, Vidu 😊
+        </button>
+        <button id="copyFinalLinkFooterBtn" type="button" class="w-full sm:w-auto px-4 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm border border-white/20 transition cursor-pointer">
+          🔗 Copy Link for Vidu
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       SECTION 8: CUSTOMIZE & ADD PHOTOS DRAWER / MODAL
+  ========================================================== -->
+  <div id="customizeModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-rose-950/60 backdrop-blur-xs p-0 sm:p-4">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="customizeModalTitle"
+      class="w-full max-w-lg bg-[#fffaf8] text-rose-950 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-rose-200 max-h-[90vh] flex flex-col overflow-hidden animate-pop-in"
+    >
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-rose-200/80 flex items-center justify-between bg-white">
+        <div>
+          <h2 id="customizeModalTitle" class="font-serif-display text-xl font-bold text-rose-950">
+            Customize & Add Photos
+          </h2>
+          <p class="text-xs text-rose-700/80">Personalize messages for Vidu & upload memories</p>
+        </div>
+        <button id="closeCustomizeBtn" type="button" aria-label="Close customization panel" class="w-9 h-9 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-900 flex items-center justify-center font-bold transition cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Body -->
+      <div class="p-5 overflow-y-auto space-y-6 flex-1">
+
+        <!-- Recipient Name & Intro -->
+        <div class="space-y-3 bg-white p-4 rounded-2xl border border-rose-200/70">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-rose-600">1. Recipient & Intro</h3>
+          <div>
+            <label for="inputRecipientName" class="block text-xs font-semibold text-rose-900 mb-1">Her Name</label>
+            <input id="inputRecipientName" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-rose-50/60 border border-rose-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" placeholder="Vidu" />
+          </div>
+          <div>
+            <label for="inputHeadline" class="block text-xs font-semibold text-rose-900 mb-1">Opening Headline</label>
+            <input id="inputHeadline" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-rose-50/60 border border-rose-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          </div>
+          <div>
+            <label for="inputSubtitle" class="block text-xs font-semibold text-rose-900 mb-1">Warm Subtitle</label>
+            <input id="inputSubtitle" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-rose-50/60 border border-rose-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          </div>
+        </div>
+
+        <!-- Apology Cards & Letter -->
+        <div class="space-y-3 bg-white p-4 rounded-2xl border border-rose-200/70">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-rose-600">2. Apology Cards & Letter</h3>
+          <div>
+            <label for="inputCard1" class="block text-xs font-semibold text-rose-900 mb-1">Card 1</label>
+            <input id="inputCard1" type="text" class="w-full px-3 py-2 rounded-xl bg-rose-50/60 border border-rose-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          </div>
+          <div>
+            <label for="inputCard2" class="block text-xs font-semibold text-rose-900 mb-1">Card 2</label>
+            <input id="inputCard2" type="text" class="w-full px-3 py-2 rounded-xl bg-rose-50/60 border border-rose-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          </div>
+          <div>
+            <label for="inputCard3" class="block text-xs font-semibold text-rose-900 mb-1">Card 3</label>
+            <input id="inputCard3" type="text" class="w-full px-3 py-2 rounded-xl bg-rose-50/60 border border-rose-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          </div>
+          <div>
+            <label for="inputLetterBody" class="block text-xs font-semibold text-rose-900 mb-1">Personal Letter Message</label>
+            <textarea id="inputLetterBody" rows="4" class="w-full px-3.5 py-2.5 rounded-xl bg-rose-50/60 border border-rose-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
+          </div>
+          <div>
+            <label for="inputClosingMsg" class="block text-xs font-semibold text-rose-900 mb-1">New Beginnings Closing Note</label>
+            <textarea id="inputClosingMsg" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-rose-50/60 border border-rose-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
+          </div>
+        </div>
+
+        <!-- Photo Upload & Memory Gallery -->
+        <div class="space-y-3 bg-white p-4 rounded-2xl border border-rose-200/70">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-rose-600">3. Photos & Sweet Moments</h3>
+              <p class="text-[11px] text-rose-700/80">Upload photos from your device (up to 6+)</p>
+            </div>
+            <label class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer transition shrink-0">
+              <span>📁 Upload Photos</span>
+              <input id="photoUploadInput" type="file" accept="image/*" multiple class="hidden" />
+            </label>
+          </div>
+
+          <div id="customizerPhotoList" class="grid grid-cols-2 gap-3 pt-1">
+            <!-- Photo preview cards rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Shareable Link Generator -->
+        <div class="space-y-2.5 bg-rose-50/90 p-4 rounded-2xl border border-rose-200">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-rose-700">4. Shareable Link & Ready-to-Send File</h3>
+          <p class="text-xs text-rose-800/85">
+            Copy the personalized link for Vidu, or download the self-contained HTML file with your uploaded photos embedded so you can send it on WhatsApp or host it anywhere.
+          </p>
+          <div class="flex gap-2">
+            <input id="shareUrlPreview" type="text" readonly class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-rose-200 text-xs text-rose-900 select-all" />
+            <button id="copyShareLinkBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-900 hover:bg-rose-950 text-white text-xs font-semibold shrink-0 transition cursor-pointer">
+              Copy Link
+            </button>
+          </div>
+          <button id="downloadStandaloneBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5">
+            <span>📥</span>
+            <span>Download Final File with Photos Embedded</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-3.5 bg-white border-t border-rose-200/80 flex items-center justify-between gap-3">
+        <button id="resetDefaultsBtn" type="button" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-rose-700 hover:bg-rose-50 transition cursor-pointer">
+          Reset Default
+        </button>
+        <button id="saveCustomizeBtn" type="button" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-md transition active:scale-95 cursor-pointer">
+          Save & Apply
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Personalized state tailored for Vidu with all 9 curated memories,
+     * handwritten promise card, URL-hash link sharing, and standalone export.
+     */
+    const DEFAULT_STATE = {
+      recipientName: "Vidu",
+      headline: "I know I messed up, Vidu 🥺",
+      subtitle: "Allow me to fix it for us, please listen to my heart",
+      apologyCards: [
+        "I messed up... and I'm really sorry for that.",
+        "I promise I will stand with you, even if the whole world is against you.",
+        "Please forgive me Vidu... You mean everything to me."
+      ],
+      letterBody:
+        "I'm really sorry, my love. I accidentally upset the most precious and adorable person in my life — you. 🥺 Please forgive me if I hurt you or wasted even a little of your precious time.\n\nI promise I will stand with you even if the whole world is against you. ❤️",
+      letterSignOff: "Forever yours 💕",
+      closingMessage:
+        "Thank you for being the most forgiving and wonderful person, Vidu. From our temple visits to our quiet laughs and matching outfits — I love you to the moon and back and I'm never letting you go. 💕",
+      photos: [
+        {
+          src: "https://placehold.co/600x750/ffe4e6/881337?text=The+Promise+%E2%9D%A4%EF%B8%8F",
+          caption: "The Promise — Always by your side, no matter what."
+        },
+        {
+          src: "https://placehold.co/600x750/fce7f3/9f1239?text=Happy+Days+Together",
+          caption: "Happy Days — That smile of yours makes everything better."
+        },
+        {
+          src: "https://placehold.co/600x750/ffedd5/9a3412?text=Laughs+%26+Inside+Jokes",
+          caption: "Laughs & Inside Jokes — Twinning & smiling together."
+        },
+        {
+          src: "https://placehold.co/600x750/ffe4e6/be123c?text=Best+of+Times",
+          caption: "Best of Times — Every ordinary moment feels special with you."
+        },
+        {
+          src: "https://placehold.co/600x750/fdf2f8/831843?text=Our+Outings",
+          caption: "Our Outings — Under the trees, lost in our own little world."
+        },
+        {
+          src: "https://placehold.co/600x750/fbcfe8/881337?text=My+Handwritten+Promise",
+          caption: "My Promise: I will stand with you even if the whole world is against you."
+        },
+        {
+          src: "https://placehold.co/600x750/dcfce7/166534?text=Exploring+Together",
+          caption: "Exploring Together — Blessed moments & peaceful walks."
+        },
+        {
+          src: "https://placehold.co/600x750/fef3c7/92400e?text=You+%26+Me",
+          caption: "You & Me — Holding your hand is my favorite place to be."
+        },
+        {
+          src: "https://placehold.co/600x750/f3e8ff/6b21a8?text=Always+Us",
+          caption: "Always Us — Looking at you like you're my whole universe."
+        }
+      ]
+    };
+
+    // Runtime application state
+    let appState = structuredClone(DEFAULT_STATE);
+    let currentApologyIndex = 0;
+    let currentMomentIndex = 0;
+    let unlockedVaultIndices = new Set();
+    let isGiftOpened = false;
+    let isHeartUnlocked = false;
+    let holdInterval = null;
+    let holdProgress = 0;
+
+    // Helper: Safe fallback for image load failures
+    function handleImgError(imgEl, fallbackLabel) {
+      if (!imgEl || imgEl.dataset.fallbackApplied) return;
+      imgEl.dataset.fallbackApplied = "true";
+      imgEl.src = `https://placehold.co/600x750/ffe4e6/881337?text=${encodeURIComponent(fallbackLabel || "Memory")}`;
+    }
+
+    // Helper: Toast notification (no alert/confirm)
+    let toastTimeout = null;
+    function showToast(message, icon = "❤️") {
+      const box = document.getElementById("toastBox");
+      const textEl = document.getElementById("toastText");
+      const iconEl = document.getElementById("toastIcon");
+      if (!box || !textEl || !iconEl) return;
+
+      iconEl.textContent = icon;
+      textEl.textContent = message;
+      box.classList.remove("opacity-0", "-translate-y-2");
+      box.classList.add("opacity-100", "translate-y-0");
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.remove("opacity-100", "translate-y-0");
+        box.classList.add("opacity-0", "-translate-y-2");
+      }, 2600);
+    }
+
+    // Encode text-based customization into URL hash so links can be shared easily
+    function buildShareableUrl() {
+      try {
+        const sharePayload = {
+          r: appState.recipientName,
+          h: appState.headline,
+          s: appState.subtitle,
+          c: appState.apologyCards,
+          l: appState.letterBody,
+          o: appState.letterSignOff,
+          m: appState.closingMessage,
+          caps: appState.photos.map(p => p.caption)
+        };
+        const jsonStr = JSON.stringify(sharePayload);
+        const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
+        const baseUrl = window.location.href.split("#")[0];
+        return `${baseUrl}#vidu=${encoded}`;
+      } catch (err) {
+        return window.location.href.split("#")[0];
+      }
+    }
+
+    // Load encoded state from URL hash if present
+    function loadStateFromHash() {
+      try {
+        const hash = window.location.hash || "";
+        const marker = "#vidu=";
+        const idx = hash.indexOf(marker);
+        if (idx === -1) return;
+
+        const encoded = hash.slice(idx + marker.length);
+        if (!encoded) return;
+
+        const jsonStr = decodeURIComponent(escape(atob(encoded)));
+        const parsed = JSON.parse(jsonStr);
+
+        if (parsed.r) appState.recipientName = String(parsed.r);
+        if (parsed.h) appState.headline = String(parsed.h);
+        if (parsed.s) appState.subtitle = String(parsed.s);
+        if (Array.isArray(parsed.c) && parsed.c.length === 3) {
+          appState.apologyCards = parsed.c.map(String);
+        }
+        if (parsed.l) appState.letterBody = String(parsed.l);
+        if (parsed.o) appState.letterSignOff = String(parsed.o);
+        if (parsed.m) appState.closingMessage = String(parsed.m);
+        if (Array.isArray(parsed.caps) && parsed.caps.length > 0) {
+          appState.photos.forEach((p, i) => {
+            if (parsed.caps[i]) p.caption = String(parsed.caps[i]);
+          });
+        }
+      } catch (err) {
+        // Ignore malformed URL hash gracefully
+      }
+    }
+
+    // Render all text & photo sections from appState
+    function renderAll() {
+      const name = appState.recipientName.trim() || "Vidu";
+      document.title = `For ${name} — Please Listen to My Heart`;
+      document.getElementById("headerRecipientTitle").textContent = `For ${name}`;
+      document.getElementById("introHeadline").textContent = appState.headline;
+      document.getElementById("introSubtitle").textContent = appState.subtitle;
+
+      // Hero photo uses first memory
+      const firstPhoto = appState.photos[0] || DEFAULT_STATE.photos[0];
+      const heroImg = document.getElementById("heroPhotoImg");
+      heroImg.dataset.fallbackApplied = "";
+      heroImg.src = firstPhoto.src;
+      document.getElementById("heroCaptionText").textContent = firstPhoto.caption || `Thinking of you, ${name}...`;
+
+      // Letter section
+      document.getElementById("letterGreeting").textContent = `Dear ${name},`;
+      document.getElementById("letterBody").textContent = appState.letterBody;
+      document.getElementById("letterSignOff").textContent = appState.letterSignOff;
+
+      // Closing section
+      const lastPhoto = appState.photos[appState.photos.length - 1] || firstPhoto;
+      const closingImg = document.getElementById("closingPhotoImg");
+      closingImg.dataset.fallbackApplied = "";
+      closingImg.src = lastPhoto.src;
+      document.getElementById("closingPhotoCaption").textContent = lastPhoto.caption || `${name} & me, always`;
+      document.getElementById("closingMessage").textContent = appState.closingMessage;
+
+      renderApologyDeck();
+      renderMomentsCarousel();
+      renderVaultCards();
+      updateSharePreview();
+    }
+
+    // Render Section 1 swipeable/clickable apology cards
+    function renderApologyDeck() {
+      const cards = appState.apologyCards;
+      if (currentApologyIndex >= cards.length) currentApologyIndex = 0;
+
+      const emojis = ["🥺", " обещаю", "❤️"];
+      const badgeIcons = ["🥺", "🤞", "❤️"];
+      document.getElementById("apologyCardCounter").textContent = `${currentApologyIndex + 1} / ${cards.length}`;
+      document.getElementById("apologyCardText").textContent = cards[currentApologyIndex];
+
+      const cardEl = document.getElementById("apologyActiveCard");
+      const iconSpan = cardEl.querySelector("span");
+      if (iconSpan) iconSpan.textContent = badgeIcons[currentApologyIndex % badgeIcons.length];
+
+      const dotsContainer = document.getElementById("apologyDots");
+      dotsContainer.innerHTML = "";
+      cards.forEach((_, idx) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.setAttribute("aria-label", `Go to apology card ${idx + 1}`);
+        dot.className = idx === currentApologyIndex
+          ? "w-6 h-2 rounded-full bg-rose-600 transition-all cursor-pointer"
+          : "w-2 h-2 rounded-full bg-rose-200 hover:bg-rose-300 transition-all cursor-pointer";
+        dot.addEventListener("click", (e) => {
+          e.stopPropagation();
+          currentApologyIndex = idx;
+          renderApologyDeck();
+        });
+        dotsContainer.appendChild(dot);
+      });
+    }
+
+    function nextApologyCard() {
+      currentApologyIndex = (currentApologyIndex + 1) % appState.apologyCards.length;
+      const cardEl = document.getElementById("apologyActiveCard");
+      cardEl.classList.remove("animate-pop-in");
+      void cardEl.offsetWidth;
+      cardEl.classList.add("animate-pop-in");
+      renderApologyDeck();
+    }
+
+    // Render Section 2 "Some Sweet Moments" carousel
+    function renderMomentsCarousel() {
+      const photos = appState.photos;
+      if (photos.length === 0) return;
+      if (currentMomentIndex >= photos.length) currentMomentIndex = 0;
+      if (currentMomentIndex < 0) currentMomentIndex = photos.length - 1;
+
+      const item = photos[currentMomentIndex];
+      const imgEl = document.getElementById("momentPhotoImg");
+      imgEl.dataset.fallbackApplied = "";
+      imgEl.src = item.src;
+      imgEl.alt = item.caption || `Moment ${currentMomentIndex + 1}`;
+
+      document.getElementById("momentBadge").textContent = `Memory ${currentMomentIndex + 1}`;
+      document.getElementById("momentCaption").textContent = item.caption || "Sweet moment together";
+      document.getElementById("momentIndexLabel").textContent = `${currentMomentIndex + 1} / ${photos.length}`;
+    }
+
+    // Render Section 5 "Now Please Heal My Heart" interactive lock cards
+    function renderVaultCards() {
+      const grid = document.getElementById("vaultCardsGrid");
+      const vaultPhotos = appState.photos.slice(0, 6);
+      while (vaultPhotos.length < 6) {
+        vaultPhotos.push(DEFAULT_STATE.photos[vaultPhotos.length % DEFAULT_STATE.photos.length]);
+      }
+
+      document.getElementById("unlockedVaultCount").textContent = `${unlockedVaultIndices.size} / ${vaultPhotos.length}`;
+      grid.innerHTML = "";
+
+      vaultPhotos.forEach((photo, idx) => {
+        const isUnlocked = unlockedVaultIndices.has(idx);
+        const card = document.createElement("button");
+        card.type = "button";
+        card.setAttribute("aria-label", isUnlocked ? `Memory ${idx + 1} unlocked` : `Unlock memory ${idx + 1}`);
+        card.className = isUnlocked
+          ? "aspect-[3/4] rounded-2xl overflow-hidden bg-white p-1.5 shadow-md border-2 border-amber-300 relative group cursor-pointer transition transform hover:scale-[1.02]"
+          : "aspect-[3/4] rounded-2xl bg-white/15 hover:bg-white/25 border border-rose-200/40 flex flex-col items-center justify-center p-3 text-center shadow-inner cursor-pointer transition active:scale-95";
+
+        if (isUnlocked) {
+          card.innerHTML = `
+            <div class="w-full h-full rounded-xl overflow-hidden relative">
+              <img src="${photo.src}" alt="Unlocked memory ${idx + 1}" class="w-full h-full object-cover" onerror="handleImgError(this, 'Heart+Healed')" />
+              <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-2 text-left">
+                <p class="text-[10px] text-white font-medium line-clamp-2 leading-tight">${escapeHtml(photo.caption || "Healed ❤️")}</p>
+              </div>
+            </div>
+          `;
+        } else {
+          card.innerHTML = `
+            <span class="text-2xl mb-1.5">🔒</span>
+            <span class="text-[11px] font-semibold text-rose-100">Tap to Heal</span>
+            <span class="text-[10px] text-rose-200/75 mt-0.5">#${idx + 1}</span>
+          `;
+        }
+
+        card.addEventListener("click", () => {
+          if (!unlockedVaultIndices.has(idx)) {
+            unlockedVaultIndices.add(idx);
+            renderVaultCards();
+            showToast(`Unlocked memory #${idx + 1}! 💖`, "🔓");
+          } else {
+            showToast(photo.caption || "Memory unlocked!", "✨");
+          }
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Hold-the-heart mechanics (supports mouse + touch)
+    function startHoldingHeart(e) {
+      e.preventDefault();
+      if (isHeartUnlocked) return;
+      clearInterval(holdInterval);
+      holdInterval = setInterval(() => {
+        holdProgress = Math.min(100, holdProgress + 4);
+        updateHoldHeartUI();
+        if (holdProgress >= 100) {
+          clearInterval(holdInterval);
+          isHeartUnlocked = true;
+          document.getElementById("holdHeartEmoji").textContent = "💖";
+          document.getElementById("holdPercentText").textContent = "100% — My heart is yours!";
+          document.getElementById("heartUnlockedBanner").classList.remove("hidden");
+          showToast("You warmed my heart! Read my letter below.", "💖");
+        }
+      }, 45);
+    }
+
+    function stopHoldingHeart() {
+      clearInterval(holdInterval);
+      if (!isHeartUnlocked && holdProgress < 100) {
+        // Gentle decay if released early
+        holdInterval = setInterval(() => {
+          holdProgress = Math.max(0, holdProgress - 6);
+          updateHoldHeartUI();
+          if (holdProgress <= 0) {
+            clearInterval(holdInterval);
+          }
+        }, 40);
+      }
+    }
+
+    function updateHoldHeartUI() {
+      const circumference = 326.73;
+      const circle = document.getElementById("holdProgressCircle");
+      const offset = circumference - (holdProgress / 100) * circumference;
+      circle.style.strokeDashoffset = String(offset);
+
+      if (!isHeartUnlocked) {
+        document.getElementById("holdPercentText").textContent =
+          holdProgress > 0 ? `${holdProgress}% — Keep holding...` : "0% — Hold to fill with love";
+      }
+    }
+
+    // Gift box toggle for apology bribes
+    function toggleGiftBox() {
+      isGiftOpened = !isGiftOpened;
+      const bribesList = document.getElementById("bribesList");
+      const giftEmoji = document.getElementById("giftEmoji");
+      const giftLabel = document.getElementById("giftBtnLabel");
+
+      if (isGiftOpened) {
+        bribesList.classList.remove("hidden");
+        giftEmoji.textContent = "🎉";
+        giftLabel.textContent = "Opened!";
+        showToast("Apology bribes unlocked for Vidu!", "🎁");
+      } else {
+        bribesList.classList.add("hidden");
+        giftEmoji.textContent = "🎁";
+        giftLabel.textContent = "Tap to Open";
+      }
+    }
+
+    // Customizer Modal Controls
+    function openCustomizeModal() {
+      document.getElementById("inputRecipientName").value = appState.recipientName;
+      document.getElementById("inputHeadline").value = appState.headline;
+      document.getElementById("inputSubtitle").value = appState.subtitle;
+      document.getElementById("inputCard1").value = appState.apologyCards[0] || "";
+      document.getElementById("inputCard2").value = appState.apologyCards[1] || "";
+      document.getElementById("inputCard3").value = appState.apologyCards[2] || "";
+      document.getElementById("inputLetterBody").value = appState.letterBody;
+      document.getElementById("inputClosingMsg").value = appState.closingMessage;
+
+      renderCustomizerPhotoList();
+      updateSharePreview();
+
+      const modal = document.getElementById("customizeModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeCustomizeModal() {
+      const modal = document.getElementById("customizeModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function renderCustomizerPhotoList() {
+      const container = document.getElementById("customizerPhotoList");
+      container.innerHTML = "";
+
+      appState.photos.forEach((photo, index) => {
+        const card = document.createElement("div");
+        card.className = "rounded-xl border border-rose-200 bg-rose-50/50 p-2.5 space-y-2";
+        card.innerHTML = `
+          <div class="aspect-square rounded-lg overflow-hidden bg-rose-100 relative">
+            <img src="${photo.src}" alt="Custom memory ${index + 1}" class="w-full h-full object-cover" onerror="handleImgError(this, 'Photo+${index + 1}')" />
+            <span class="absolute top-1.5 left-1.5 bg-black/65 text-white text-[10px] px-2 py-0.5 rounded-full">#${index + 1}</span>
+            ${appState.photos.length > 1 ? `<button type="button" data-remove-idx="${index}" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center shadow cursor-pointer" title="Remove photo">×</button>` : ""}
+          </div>
+          <input
+            type="text"
+            data-caption-idx="${index}"
+            value="${escapeHtml(photo.caption || "")}"
+            placeholder="Photo caption..."
+            class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-rose-200 text-xs focus:outline-none focus:ring-2 focus:ring-rose-400"
+          />
+        `;
+
+        const removeBtn = card.querySelector("[data-remove-idx]");
+        if (removeBtn) {
+          removeBtn.addEventListener("click", () => {
+            appState.photos.splice(index, 1);
+            renderCustomizerPhotoList();
+          });
+        }
+
+        const captionInput = card.querySelector("[data-caption-idx]");
+        if (captionInput) {
+          captionInput.addEventListener("input", (e) => {
+            appState.photos[index].caption = e.target.value;
+          });
+        }
+
+        container.appendChild(card);
+      });
+    }
+
+    function handlePhotoFileUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      let loadedCount = 0;
+      files.forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          if (typeof e.target?.result === "string") {
+            appState.photos.push({
+              src: e.target.result,
+              caption: `Special moment with ${appState.recipientName || "Vidu"} 💕`
+            });
+          }
+          loadedCount += 1;
+          if (loadedCount === files.length) {
+            renderCustomizerPhotoList();
+            showToast(`Added ${files.length} photo(s)!`, "📸");
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+
+      event.target.value = "";
+    }
+
+    function saveCustomization() {
+      const nameVal = document.getElementById("inputRecipientName").value.trim() || "Vidu";
+      appState.recipientName = nameVal;
+      appState.headline = document.getElementById("inputHeadline").value.trim() || `I know I messed up, ${nameVal} 🥺`;
+      appState.subtitle = document.getElementById("inputSubtitle").value.trim() || DEFAULT_STATE.subtitle;
+      appState.apologyCards = [
+        document.getElementById("inputCard1").value.trim() || DEFAULT_STATE.apologyCards[0],
+        document.getElementById("inputCard2").value.trim() || DEFAULT_STATE.apologyCards[1],
+        document.getElementById("inputCard3").value.trim() || DEFAULT_STATE.apologyCards[2]
+      ];
+      appState.letterBody = document.getElementById("inputLetterBody").value.trim() || DEFAULT_STATE.letterBody;
+      appState.closingMessage = document.getElementById("inputClosingMsg").value.trim() || DEFAULT_STATE.closingMessage;
+
+      // Sync any live caption inputs
+      document.querySelectorAll("[data-caption-idx]").forEach((input) => {
+        const idx = Number(input.getAttribute("data-caption-idx"));
+        if (appState.photos[idx]) {
+          appState.photos[idx].caption = input.value;
+        }
+      });
+
+      window.location.hash = buildShareableUrl().split("#")[1] || "";
+      renderAll();
+      closeCustomizeModal();
+      showToast(`Updated message for ${nameVal}!`, "✨");
+    }
+
+    function resetCustomization() {
+      appState = structuredClone(DEFAULT_STATE);
+      currentApologyIndex = 0;
+      currentMomentIndex = 0;
+      unlockedVaultIndices.clear();
+      window.location.hash = "";
+      renderAll();
+      openCustomizeModal();
+      showToast("Reset to default Vidu experience", "↩️");
+    }
+
+    function updateSharePreview() {
+      const url = buildShareableUrl();
+      const previewInput = document.getElementById("shareUrlPreview");
+      if (previewInput) previewInput.value = url;
+    }
+
+    function copyShareableLink() {
+      const url = buildShareableUrl();
+      window.location.hash = url.split("#")[1] || "";
+      const previewInput = document.getElementById("shareUrlPreview");
+      if (previewInput) previewInput.value = url;
+
+      // Use execCommand fallback for reliable clipboard copy inside iframes
+      const tempInput = document.createElement("input");
+      tempInput.value = url;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand("copy");
+        showToast("Shareable link for Vidu copied!", "🔗");
+      } catch (err) {
+        showToast("Link updated in browser address bar!", "🔗");
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    // Export a standalone HTML file with all current text & uploaded base64 photos baked in
+    function downloadStandaloneHtml() {
+      try {
+        const serializedState = JSON.stringify(appState).replace(/<\/script/gi, "<\\/script");
+        let htmlDoc = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        htmlDoc = htmlDoc.replace(
+          /const DEFAULT_STATE = \{[\s\S]*?\n    \};/,
+          `const DEFAULT_STATE = ${serializedState};`
+        );
+        const blob = new Blob([htmlDoc], { type: "text/html;charset=utf-8" });
+        const downloadUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = downloadUrl;
+        a.download = `for-${(appState.recipientName || "vidu").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.html`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(downloadUrl);
+        showToast("Downloaded ready-to-send file with your photos!", "📥");
+      } catch (err) {
+        showToast("Could not generate download file.", "⚠️");
+      }
+    }
+
+    // Touch swipe helper for deck & carousel
+    function attachSwipeListeners(el, onSwipeLeft, onSwipeRight) {
+      let startX = 0;
+      let startY = 0;
+
+      el.addEventListener("touchstart", (e) => {
+        if (!e.touches || !e.touches[0]) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+
+      el.addEventListener("touchend", (e) => {
+        if (!e.changedTouches || !e.changedTouches[0]) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+          if (dx < 0) onSwipeLeft();
+          else onSwipeRight();
+        }
+      }, { passive: true });
+    }
+
+    // Reading progress indicator
+    function updateScrollProgress() {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+      const bar = document.getElementById("readingProgress");
+      if (bar) bar.style.width = `${pct}%`;
+    }
+
+    // Initialize event listeners & app state
+    document.addEventListener("DOMContentLoaded", () => {
+      loadStateFromHash();
+      renderAll();
+      updateScrollProgress();
+
+      window.addEventListener("scroll", updateScrollProgress, { passive: true });
+
+      document.getElementById("scrollTopBtn").addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      // Apology deck click & swipe
+      const deckEl = document.getElementById("apologyDeck");
+      deckEl.addEventListener("click", nextApologyCard);
+      deckEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          nextApologyCard();
+        }
+      });
+      attachSwipeListeners(deckEl, nextApologyCard, () => {
+        currentApologyIndex = (currentApologyIndex - 1 + appState.apologyCards.length) % appState.apologyCards.length;
+        renderApologyDeck();
+      });
+
+      // Moments carousel buttons & swipe
+      document.getElementById("prevMomentBtn").addEventListener("click", () => {
+        currentMomentIndex -= 1;
+        renderMomentsCarousel();
+      });
+      document.getElementById("nextMomentBtn").addEventListener("click", () => {
+        currentMomentIndex += 1;
+        renderMomentsCarousel();
+      });
+      const carouselEl = document.getElementById("momentsCarousel");
+      attachSwipeListeners(
+        carouselEl,
+        () => { currentMomentIndex += 1; renderMomentsCarousel(); },
+        () => { currentMomentIndex -= 1; renderMomentsCarousel(); }
+      );
+
+      document.getElementById("quickAddMomentBtn").addEventListener("click", () => {
+        openCustomizeModal();
+        document.getElementById("photoUploadInput").click();
+      });
+
+      // Hold the heart events
+      const holdBtn = document.getElementById("holdHeartBtn");
+      holdBtn.addEventListener("mousedown", startHoldingHeart);
+      holdBtn.addEventListener("touchstart", startHoldingHeart, { passive: false });
+      window.addEventListener("mouseup", stopHoldingHeart);
+      window.addEventListener("touchend", stopHoldingHeart);
+      window.addEventListener("touchcancel", stopHoldingHeart);
+
+      // Letter hug button
+      document.getElementById("sendExtraHugBtn").addEventListener("click", () => {
+        const name = appState.recipientName.trim() || "Vidu";
+        showToast(`Sending a giant warm hug to ${name}! 🤗`, "🤗");
+      });
+
+      // Vault unlock all button
+      document.getElementById("unlockAllVaultBtn").addEventListener("click", () => {
+        [0, 1, 2, 3, 4, 5].forEach((i) => unlockedVaultIndices.add(i));
+        renderVaultCards();
+        showToast("All 6 heart memories unlocked!", "💖");
+      });
+
+      // Gift box toggle
+      document.getElementById("giftBoxBtn").addEventListener("click", toggleGiftBox);
+
+      // Closing smile celebration
+      document.getElementById("forgiveCelebrationBtn").addEventListener("click", () => {
+        const name = appState.recipientName.trim() || "Vidu";
+        showToast(`${name}'s smile just made my whole world bright! 🌟`, "😊");
+      });
+
+      // Modal open / close / save / upload / share
+      document.getElementById("openCustomizeBtn").addEventListener("click", openCustomizeModal);
+      document.getElementById("copyFinalLinkFooterBtn").addEventListener("click", copyShareableLink);
+      document.getElementById("closeCustomizeBtn").addEventListener("click", closeCustomizeModal);
+      document.getElementById("saveCustomizeBtn").addEventListener("click", saveCustomization);
+      document.getElementById("resetDefaultsBtn").addEventListener("click", resetCustomization);
+      document.getElementById("photoUploadInput").addEventListener("change", handlePhotoFileUpload);
+      document.getElementById("copyShareLinkBtn").addEventListener("click", copyShareableLink);
+      document.getElementById("shareLinkTopBtn").addEventListener("click", copyShareableLink);
+      document.getElementById("downloadStandaloneBtn").addEventListener("click", downloadStandaloneHtml);
+
+      // Backdrop click to close modal
+      document.getElementById("customizeModal").addEventListener("click", (e) => {
+        if (e.target.id === "customizeModal") closeCustomizeModal();
+      });
+    });
+  </script>
+</body>
+</html>
